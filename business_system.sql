@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 18, 2026 at 04:10 PM
+-- Generation Time: Dec 22, 2026 at 10:21 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -53,22 +53,26 @@ INSERT INTO `categories` (`id`, `name`) VALUES
 CREATE TABLE `ingredients` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
+  `type` enum('ingredient','supply') NOT NULL DEFAULT 'ingredient',
   `unit` varchar(20) NOT NULL,
+  `weight` decimal(10,2) NOT NULL DEFAULT 1.00,
   `stock` decimal(10,2) DEFAULT 0.00,
   `low_stock_alert` decimal(10,2) DEFAULT 5.00,
-  `created_at` datetime DEFAULT current_timestamp()
+  `created_at` datetime DEFAULT current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `ingredients`
 --
 
-INSERT INTO `ingredients` (`id`, `name`, `unit`, `stock`, `low_stock_alert`, `created_at`) VALUES
-(1, 'Fresh Milk', 'box', 5.00, 10.00, '2026-12-18 22:35:26'),
-(2, 'Coffee Beans', 'kg', 7.00, 5.00, '2026-12-18 22:35:26'),
-(3, 'Sugar Syrup', 'bottle', 8.00, 3.00, '2026-12-18 22:35:26'),
-(4, 'Paper Cups', 'pack', 15.00, 5.00, '2026-12-18 22:35:26'),
-(5, 'Ice', 'bag', 14.00, 6.00, '2026-12-18 22:35:26');
+INSERT INTO `ingredients` (`id`, `name`, `type`, `unit`, `weight`, `stock`, `low_stock_alert`, `created_at`, `deleted_at`) VALUES
+(1, 'Fresh Milk', '', 'box', 1.00, 26.00, 10.00, '2026-12-18 22:35:26', NULL),
+(2, 'Coffee Beans', 'ingredient', 'kg', 1.00, 7.00, 5.00, '2026-12-18 22:35:26', NULL),
+(3, 'Sugar Syrup', 'ingredient', 'bottle', 1.00, 8.00, 3.00, '2026-12-18 22:35:26', NULL),
+(4, 'Paper Cups', 'supply', 'pack', 1.00, 15.00, 5.00, '2026-12-18 22:35:26', NULL),
+(5, 'Ice', 'ingredient', 'bag', 1.00, 14.00, 6.00, '2026-12-18 22:35:26', NULL),
+(6, 'fgav', 'ingredient', '4', 1.00, 12.00, 5.00, '2026-12-22 14:58:32', NULL);
 
 -- --------------------------------------------------------
 
@@ -90,7 +94,13 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`id`, `cashier_id`, `total`, `payment_method`, `status`, `created_at`) VALUES
-(1, 3, 45.00, 'cash', 'paid', '2026-12-18 22:36:50');
+(1, 3, 45.00, 'cash', 'paid', '2026-12-18 22:36:50'),
+(2, 3, 35.00, 'cash', 'paid', '2026-12-21 21:57:14'),
+(3, 3, 384.00, 'cash', 'paid', '2026-12-21 21:57:47'),
+(4, 3, 45.00, 'cash', 'paid', '2026-12-21 22:04:04'),
+(5, 3, 119.00, 'cash', 'paid', '2026-12-22 00:14:30'),
+(6, 3, 115.00, 'cash', 'paid', '2026-12-22 00:17:40'),
+(7, 3, 114.00, 'cash', 'paid', '2026-12-22 17:10:43');
 
 -- --------------------------------------------------------
 
@@ -111,7 +121,17 @@ CREATE TABLE `order_items` (
 --
 
 INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `qty`, `price`) VALUES
-(1, 1, 9, 1, 45.00);
+(1, 1, 9, 1, 45.00),
+(2, 2, 6, 1, 35.00),
+(3, 3, 8, 16, 24.00),
+(4, 4, 10, 1, 45.00),
+(5, 5, 2, 1, 50.00),
+(6, 5, 9, 1, 45.00),
+(7, 5, 7, 1, 24.00),
+(8, 6, 2, 1, 50.00),
+(9, 6, 3, 1, 65.00),
+(10, 7, 8, 1, 24.00),
+(11, 7, 9, 2, 45.00);
 
 -- --------------------------------------------------------
 
@@ -123,27 +143,34 @@ CREATE TABLE `products` (
   `id` int(11) NOT NULL,
   `category_id` int(11) DEFAULT NULL,
   `name` varchar(100) NOT NULL,
+  `image` varchar(255) DEFAULT NULL,
   `price` decimal(10,2) NOT NULL,
   `stock` int(11) DEFAULT 0,
   `is_available` tinyint(1) DEFAULT 1,
-  `created_at` datetime DEFAULT current_timestamp()
+  `created_at` datetime DEFAULT current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `products`
 --
 
-INSERT INTO `products` (`id`, `category_id`, `name`, `price`, `stock`, `is_available`, `created_at`) VALUES
-(1, 1, 'Ham Sandwiches', 45.00, 10, 1, '2026-12-18 22:27:41'),
-(2, 4, 'Chocolate Cake', 50.00, 10, 1, '2026-12-18 22:29:17'),
-(3, 5, 'Espresso', 65.00, 10, 1, '2026-12-18 22:29:44'),
-(4, 6, 'Milk Chocolate', 57.00, 10, 1, '2026-12-18 22:30:19'),
-(5, 6, 'Hot Chocolate', 57.00, 10, 1, '2026-12-18 22:31:29'),
-(6, 4, 'Cookie', 35.00, 10, 1, '2026-12-18 22:32:18'),
-(7, 4, 'Cupcake', 24.00, 10, 1, '2026-12-18 22:32:41'),
-(8, 4, 'Donut', 24.00, 10, 1, '2026-12-18 22:32:54'),
-(9, 5, 'Americano', 45.00, 9, 1, '2026-12-18 22:34:33'),
-(10, 5, 'Americano', 45.00, 10, 1, '2026-12-18 22:35:50');
+INSERT INTO `products` (`id`, `category_id`, `name`, `image`, `price`, `stock`, `is_available`, `created_at`, `deleted_at`) VALUES
+(1, 1, 'Ham Sandwiches', NULL, 45.00, 10, 1, '2026-12-18 22:27:41', NULL),
+(2, 4, 'Chocolate Cake', 'product_1797863486_2308b8d2.jpg', 50.00, 8, 1, '2026-12-18 22:29:17', NULL),
+(3, 5, 'Espresso', NULL, 65.00, 9, 1, '2026-12-18 22:29:44', '2026-12-22 00:34:30'),
+(4, 6, 'Milk Chocolate', NULL, 57.00, 10, 1, '2026-12-18 22:30:19', NULL),
+(5, 6, 'Hot Chocolate', 'product_1797863243_aaae0301.png', 57.00, 10, 1, '2026-12-18 22:31:29', NULL),
+(6, 4, 'Cookie', 'product_1797863583_20206ff6.jpg', 35.00, 9, 1, '2026-12-18 22:32:18', NULL),
+(7, 4, 'Cupcake', NULL, 24.00, 9, 1, '2026-12-18 22:32:41', '2026-12-22 00:34:25'),
+(8, 4, 'Donut', NULL, 24.00, 9, 1, '2026-12-18 22:32:54', NULL),
+(9, 5, 'Americano', 'product_1797863598_116b7bc6.jpg', 45.00, 6, 1, '2026-12-18 22:34:33', NULL),
+(10, 5, 'Spanish Latte', NULL, 67.00, 10, 1, '2026-12-18 22:35:50', NULL),
+(11, 2, 'Apple tart', 'product_1797863475_15b953ec.jpg', 35.00, 10, 1, '2026-12-20 22:34:26', NULL),
+(12, 2, 'Cinnamon', NULL, 56.00, 10, 1, '2026-12-20 22:37:28', NULL),
+(13, 3, 'Pancake', NULL, 56.00, 10, 1, '2026-12-20 22:40:57', NULL),
+(14, 2, 'Pineapple Tart', 'product_1797862507_d298581f.png', 45.00, 1, 1, '2026-12-21 22:15:07', NULL),
+(15, 5, 'Iced Coffee', 'product_1797869398_45235a86.jpg', 46.00, 1, 1, '2026-12-22 00:09:58', NULL);
 
 -- --------------------------------------------------------
 
@@ -179,7 +206,17 @@ CREATE TABLE `stock_logs` (
 
 INSERT INTO `stock_logs` (`id`, `ingredient_id`, `user_id`, `change_qty`, `reason`, `created_at`) VALUES
 (1, 2, 3, 4.00, 'fdghsd', '2026-12-18 22:36:27'),
-(2, 5, 3, 10.00, 'low on stock', '2026-12-18 22:56:41');
+(2, 5, 3, 10.00, 'low on stock', '2026-12-18 22:56:41'),
+(3, 1, 3, 1.00, 'fbdxcvab', '2026-12-22 00:18:00'),
+(4, 1, 3, 10.00, 'low on stock', '2026-12-22 14:00:11'),
+(5, 1, 3, 10.00, 'low on stock', '2026-12-22 14:00:11'),
+(6, 4, 3, -5.00, 'refill cups on the counter', '2026-12-22 14:00:53'),
+(7, 4, 3, -5.00, 'refill cups on the counter', '2026-12-22 14:25:28'),
+(8, 4, 3, -5.00, 'refill cups on the counter', '2026-12-22 14:31:06'),
+(9, 4, 3, 5.00, 'Refill cups', '2026-12-22 14:31:31'),
+(10, 4, 3, 5.00, 'additional refill', '2026-12-22 14:31:41'),
+(11, 4, 3, 5.00, 'additional refill', '2026-12-22 14:46:00'),
+(12, 6, 3, 12.00, 'Refill fgav', '2026-12-22 14:58:53');
 
 -- --------------------------------------------------------
 
@@ -193,17 +230,19 @@ CREATE TABLE `users` (
   `email` varchar(100) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `role` enum('owner','manager','cashier') NOT NULL,
+  `profile_image` varchar(255) DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT 1,
-  `created_at` datetime DEFAULT current_timestamp()
+  `created_at` datetime DEFAULT current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `is_active`, `created_at`) VALUES
-(1, 'Maria Santos', 'mariasantos@cafe.com', '$2y$10$FKJNFTcfb8dauZl/ewlLUuNL1ExUipuzBk3IBe1Ljp0C5W6IIC882', 'manager', 1, '2026-12-18 22:10:27'),
-(3, 'Maria Santos', 'maria@cafe.com', '$2y$10$2f8gyyGDLB/doFRXYbgciOD.1UJQbUh8P0zh1FvO5zPDG8gzg.d3K', 'manager', 1, '2026-12-18 22:11:43');
+INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `profile_image`, `is_active`, `created_at`, `deleted_at`) VALUES
+(3, 'Maria Santos', 'maria@cafe.com', '$2y$10$7AP9zJyhEaiN8VynbYhooeCrNOwhK6hrUyPD/mC71YPtsVISbX5fW', 'manager', 'user_3_1797930876.jpg', 1, '2026-12-18 22:11:43', NULL),
+(4, 'Robot T. Rogers', 'robotrogers@cafe.com', '$2y$10$OF4aEAqcjeex.f94MGKT2.xs38AmdX2W.cTMEmiDwjr9QFmitKRF6', 'cashier', NULL, 1, '2026-12-21 22:17:34', NULL);
 
 --
 -- Indexes for dumped tables
@@ -280,25 +319,25 @@ ALTER TABLE `categories`
 -- AUTO_INCREMENT for table `ingredients`
 --
 ALTER TABLE `ingredients`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `recipes`
@@ -310,13 +349,13 @@ ALTER TABLE `recipes`
 -- AUTO_INCREMENT for table `stock_logs`
 --
 ALTER TABLE `stock_logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Constraints for dumped tables
