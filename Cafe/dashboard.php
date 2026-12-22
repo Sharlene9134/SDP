@@ -63,7 +63,7 @@ $lowStock = $pdo->query("
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Cafe</title>
-    <link href="css/style.css" rel="stylesheet">
+    <link href="css/style.css?v=<?php echo filemtime(__DIR__ . '/css/style.css'); ?>" rel="stylesheet">
 </head>
 <body>
     <div class="layout">
@@ -75,12 +75,13 @@ $lowStock = $pdo->query("
                 <?php if (can_manage()): ?>
                     <a href="menu.php">Menu</a>
                 <?php endif; ?>
-                <a href="pos.php">POS</a>
+                <a href="pos.php">Point of Sale</a>
                 <a href="orders.php">Orders</a>
                 <?php if (can_manage()): ?>
                     <a href="inventory.php">Inventory</a>
                     <a href="staff.php">Staff</a>
                 <?php endif; ?>
+                <a href="archive.php">Archive</a>
                 <a href="profile.php">Profile</a>
                 <a href="logout.php">Logout</a>
             </nav>

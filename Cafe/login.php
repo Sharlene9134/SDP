@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Login - Cafe</title>
-    <link href="css/style.css" rel="stylesheet">
+    <link href="css/style.css?v=<?php echo filemtime(__DIR__ . '/css/style.css'); ?>" rel="stylesheet">
 </head>
 <body>
 <form method="post" class="login-box">

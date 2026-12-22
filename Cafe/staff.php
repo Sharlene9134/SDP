@@ -41,7 +41,7 @@ $staff = $pdo->query("SELECT id, name, email, role, is_active FROM users ORDER B
 <head>
     <meta charset="UTF-8">
     <title>Staff - Cafe</title>
-    <link href="css/style.css" rel="stylesheet">
+    <link href="css/style.css?v=<?php echo filemtime(__DIR__ . '/css/style.css'); ?>" rel="stylesheet">
 </head>
 <body>
 <div class="layout">
@@ -54,6 +54,7 @@ $staff = $pdo->query("SELECT id, name, email, role, is_active FROM users ORDER B
             <a href="orders.php">Orders</a>
             <a href="inventory.php">Inventory</a>
             <a href="staff.php" class="active">Staff</a>
+            <a href="archive.php">Archive</a>
             <a href="profile.php">Profile</a>
             <a href="logout.php">Logout</a>
         </nav>
