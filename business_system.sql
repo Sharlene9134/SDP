@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 22, 2026 at 10:21 AM
+-- Generation Time: Dec 23, 2026 at 01:35 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -20,6 +20,41 @@ SET time_zone = "+00:00";
 --
 -- Database: `business_system`
 --
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `books`
+--
+
+CREATE TABLE `books` (
+  `id` int(11) NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `author` varchar(150) NOT NULL,
+  `isbn` varchar(50) DEFAULT NULL,
+  `total_copies` int(11) NOT NULL DEFAULT 1,
+  `available_copies` int(11) NOT NULL DEFAULT 1,
+  `image` varchar(255) DEFAULT NULL,
+  `deleted_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `borrowings`
+--
+
+CREATE TABLE `borrowings` (
+  `id` int(11) NOT NULL,
+  `member_id` int(11) NOT NULL,
+  `book_id` int(11) NOT NULL,
+  `staff_id` int(11) NOT NULL,
+  `borrowed_at` datetime DEFAULT current_timestamp(),
+  `due_date` date NOT NULL,
+  `returned_at` datetime DEFAULT NULL,
+  `status` enum('borrowed','returned') DEFAULT 'borrowed'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -73,6 +108,22 @@ INSERT INTO `ingredients` (`id`, `name`, `type`, `unit`, `weight`, `stock`, `low
 (4, 'Paper Cups', 'supply', 'pack', 1.00, 15.00, 5.00, '2026-12-18 22:35:26', NULL),
 (5, 'Ice', 'ingredient', 'bag', 1.00, 14.00, 6.00, '2026-12-18 22:35:26', NULL),
 (6, 'fgav', 'ingredient', '4', 1.00, 12.00, 5.00, '2026-12-22 14:58:32', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `members`
+--
+
+CREATE TABLE `members` (
+  `id` int(11) NOT NULL,
+  `member_code` varchar(20) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `phone` varchar(50) DEFAULT NULL,
+  `email` varchar(150) DEFAULT NULL,
+  `deleted_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -188,6 +239,39 @@ CREATE TABLE `recipes` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `reservations`
+--
+
+CREATE TABLE `reservations` (
+  `id` int(11) NOT NULL,
+  `space_id` int(11) NOT NULL,
+  `member_id` int(11) NOT NULL,
+  `staff_id` int(11) NOT NULL,
+  `reserve_date` date NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `status` enum('reserved','cancelled','completed') DEFAULT 'reserved',
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `spaces`
+--
+
+CREATE TABLE `spaces` (
+  `id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `type` enum('table','room') NOT NULL,
+  `capacity` int(11) NOT NULL DEFAULT 4,
+  `is_active` tinyint(1) DEFAULT 1,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `stock_logs`
 --
 
@@ -230,6 +314,7 @@ CREATE TABLE `users` (
   `email` varchar(100) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
   `role` enum('owner','manager','cashier') NOT NULL,
+  `business` enum('cafe','library','studyhub','all') NOT NULL DEFAULT 'cafe',
   `profile_image` varchar(255) DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` datetime DEFAULT current_timestamp(),
@@ -240,13 +325,29 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `profile_image`, `is_active`, `created_at`, `deleted_at`) VALUES
-(3, 'Maria Santos', 'maria@cafe.com', '$2y$10$7AP9zJyhEaiN8VynbYhooeCrNOwhK6hrUyPD/mC71YPtsVISbX5fW', 'manager', 'user_3_1797930876.jpg', 1, '2026-12-18 22:11:43', NULL),
-(4, 'Robot T. Rogers', 'robotrogers@cafe.com', '$2y$10$OF4aEAqcjeex.f94MGKT2.xs38AmdX2W.cTMEmiDwjr9QFmitKRF6', 'cashier', NULL, 1, '2026-12-21 22:17:34', NULL);
+INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `business`, `profile_image`, `is_active`, `created_at`, `deleted_at`) VALUES
+(3, 'Maria Santos', 'maria@cafe.com', '$2y$10$7AP9zJyhEaiN8VynbYhooeCrNOwhK6hrUyPD/mC71YPtsVISbX5fW', 'manager', 'cafe', 'user_3_1797930876.jpg', 1, '2026-12-18 22:11:43', NULL),
+(4, 'Robot T. Rogers', 'robotrogers@cafe.com', '$2y$10$OF4aEAqcjeex.f94MGKT2.xs38AmdX2W.cTMEmiDwjr9QFmitKRF6', 'cashier', 'cafe', NULL, 1, '2026-12-21 22:17:34', NULL),
+(5, 'Library Admin', 'admin@library.com', '$2y$10$tcZIORUstKVOgTq6h46rCOXB9gGwo62SLnvEOlLex6ZxASNMuHFn2', 'manager', 'library', 'user_5_1798028724.jpg', 1, '2026-12-23 19:33:18', NULL);
 
 --
 -- Indexes for dumped tables
 --
+
+--
+-- Indexes for table `books`
+--
+ALTER TABLE `books`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `borrowings`
+--
+ALTER TABLE `borrowings`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `member_id` (`member_id`),
+  ADD KEY `book_id` (`book_id`),
+  ADD KEY `staff_id` (`staff_id`);
 
 --
 -- Indexes for table `categories`
@@ -259,6 +360,13 @@ ALTER TABLE `categories`
 --
 ALTER TABLE `ingredients`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `members`
+--
+ALTER TABLE `members`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `member_code` (`member_code`);
 
 --
 -- Indexes for table `orders`
@@ -291,6 +399,21 @@ ALTER TABLE `recipes`
   ADD KEY `ingredient_id` (`ingredient_id`);
 
 --
+-- Indexes for table `reservations`
+--
+ALTER TABLE `reservations`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `space_id` (`space_id`),
+  ADD KEY `member_id` (`member_id`),
+  ADD KEY `staff_id` (`staff_id`);
+
+--
+-- Indexes for table `spaces`
+--
+ALTER TABLE `spaces`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `stock_logs`
 --
 ALTER TABLE `stock_logs`
@@ -310,6 +433,18 @@ ALTER TABLE `users`
 --
 
 --
+-- AUTO_INCREMENT for table `books`
+--
+ALTER TABLE `books`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `borrowings`
+--
+ALTER TABLE `borrowings`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
@@ -320,6 +455,12 @@ ALTER TABLE `categories`
 --
 ALTER TABLE `ingredients`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `members`
+--
+ALTER TABLE `members`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -346,6 +487,18 @@ ALTER TABLE `recipes`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `reservations`
+--
+ALTER TABLE `reservations`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `spaces`
+--
+ALTER TABLE `spaces`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `stock_logs`
 --
 ALTER TABLE `stock_logs`
@@ -355,11 +508,19 @@ ALTER TABLE `stock_logs`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `borrowings`
+--
+ALTER TABLE `borrowings`
+  ADD CONSTRAINT `borrowings_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`),
+  ADD CONSTRAINT `borrowings_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`id`),
+  ADD CONSTRAINT `borrowings_ibfk_3` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `orders`
@@ -386,6 +547,14 @@ ALTER TABLE `products`
 ALTER TABLE `recipes`
   ADD CONSTRAINT `recipes_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `recipes_ibfk_2` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `reservations`
+--
+ALTER TABLE `reservations`
+  ADD CONSTRAINT `reservations_ibfk_1` FOREIGN KEY (`space_id`) REFERENCES `spaces` (`id`),
+  ADD CONSTRAINT `reservations_ibfk_2` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`),
+  ADD CONSTRAINT `reservations_ibfk_3` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`);
 
 --
 -- Constraints for table `stock_logs`
