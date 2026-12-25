@@ -111,7 +111,7 @@ $books = $pdo->query("SELECT * FROM books WHERE deleted_at IS NULL ORDER BY titl
                 <input name="title" placeholder="Title" required>
                 <input name="author" placeholder="Author" required>
                 <input name="isbn" placeholder="ISBN (optional)">
-                <input name="total_copies" type="number" min="1" value="1" required style="width:90px;">
+                <input name="total_copies" placeholder="Total Copies" type="number" min="1" value="1" required style="width:90px;">
                 <input type="file" name="image" accept="image/*">
                 <button name="add" type="submit">Add Book</button>
             </form>

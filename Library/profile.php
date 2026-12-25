@@ -4,6 +4,7 @@ require 'auth.php';
 
 $message = '';
 $error = '';
+$showEditForm = isset($_GET['edit']) || ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_info']));
 
 // Load current user details
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
@@ -44,6 +45,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_photo'])) {
         }
     } else {
         $error = 'Please choose an image to upload.';
+    }
+}
+
+// Update name & email
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_info'])) {
+    $newName = trim($_POST['name'] ?? '');
+    $newEmail = strtolower(trim($_POST['email'] ?? ''));
+
+    if ($newName === '' || $newEmail === '') {
+        $error = 'Name and email are required.';
+    } elseif (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Please enter a valid email address.';
+    } else {
+        // Check if email is already used by another user
+        $check = $pdo->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
+        $check->execute([$newEmail, $_SESSION['user_id']]);
+
+        if ($check->fetch()) {
+            $error = 'That email is already taken by another account.';
+        } else {
+            $pdo->prepare("UPDATE users SET name = ?, email = ? WHERE id = ?")
+                ->execute([$newName, $newEmail, $_SESSION['user_id']]);
+
+            $_SESSION['name'] = $newName;
+            $message = 'Profile information updated!';
+
+            // Reload user details
+            $stmt->execute([$_SESSION['user_id']]);
+            $user = $stmt->fetch();
+        }
     }
 }
 
@@ -120,11 +151,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
                 </div>
 
                 <div class="profile-details">
-                    <p><strong>Name:</strong> <?= htmlspecialchars($user['name']) ?></p>
-                    <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
-                    <p><strong>Role:</strong> <?= ucfirst(htmlspecialchars($user['role'])) ?></p>
-                    <p><strong>Business:</strong> <?= ucfirst(htmlspecialchars($user['business'] ?? 'library')) ?></p>
-                    <p><strong>Account Created:</strong> <?= date('M d, Y', strtotime($user['created_at'])) ?></p>
+                    <?php if (!$showEditForm): ?>
+                        <p><strong>Name:</strong> <?= htmlspecialchars($user['name']) ?></p>
+                        <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
+                        <p><strong>Role:</strong> <?= ucfirst(htmlspecialchars($user['role'])) ?></p>
+                        <p><strong>Business:</strong> <?= ucfirst(htmlspecialchars($user['business'] ?? 'library')) ?></p>
+                        <p><strong>Account Created:</strong> <?= date('M d, Y', strtotime($user['created_at'])) ?></p>
+
+                        <a href="?edit=1" class="action-link action-edit" style="margin-top:8px; display:inline-block; text-align:center;">
+                            Edit Information
+                        </a>
+                    <?php else: ?>
+                        <form method="post" class="stack-form">
+                            <label>Name</label>
+                            <input type="text" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
+
+                            <label>Email</label>
+                            <input type="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" required>
+
+                            <div style="display:flex; gap:8px; margin-top:6px;">
+                                <button name="update_info" type="submit">Save Info</button>
+                                <a href="profile.php" class="btn-cancel">Cancel</a>
+                            </div>
+                        </form>
+
+                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:14px 0;">
+                        <p><strong>Role:</strong> <?= ucfirst(htmlspecialchars($user['role'])) ?></p>
+                        <p><strong>Business:</strong> <?= ucfirst(htmlspecialchars($user['business'] ?? 'library')) ?></p>
+                        <p><strong>Account Created:</strong> <?= date('M d, Y', strtotime($user['created_at'])) ?></p>
+                    <?php endif; ?>
                 </div>
             </div>
         </section>
