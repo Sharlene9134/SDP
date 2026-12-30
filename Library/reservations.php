@@ -80,29 +80,50 @@ $reservations = $pdo->query("
     </aside>
     <main class="content">
         <h1>Table & Study Area Reservations</h1>
-        <?php if ($message): ?><p class="success"><?= htmlspecialchars($message) ?></p><?php endif; ?>
+        <?php if ($message): ?>
+            <p class="<?= str_contains($message, 'confirmed') ? 'success' : 'error' ?>">
+                <?= htmlspecialchars($message) ?>
+            </p>
+        <?php endif; ?>
 
         <section class="panel">
             <h2>Reserve a Space</h2>
-            <form method="post" class="inline-form">
-                <select name="member_id" required>
-                    <option value="">-- Member --</option>
-                    <?php foreach ($members as $m): ?>
-                        <option value="<?= $m['id'] ?>"><?= htmlspecialchars($m['member_code'] . ' - ' . $m['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <select name="space_id" required>
-                    <option value="">-- Space --</option>
-                    <?php foreach ($spaces as $s): ?>
-                        <option value="<?= $s['id'] ?>">
-                            <?= htmlspecialchars($s['name']) ?> (<?= ucfirst($s['type']) ?>, cap <?= $s['capacity'] ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <input type="date" name="reserve_date" value="<?= date('Y-m-d') ?>" required>
-                <input type="time" name="start_time" required>
-                <input type="time" name="end_time" required>
-                <button type="submit">Reserve</button>
+            <form method="post" class="form-grid">
+                <div class="form-group">
+                    <label>Member</label>
+                    <select name="member_id" required>
+                        <option value="">-- Member --</option>
+                        <?php foreach ($members as $m): ?>
+                            <option value="<?= $m['id'] ?>"><?= htmlspecialchars($m['member_code'] . ' - ' . $m['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Space</label>
+                    <select name="space_id" required>
+                        <option value="">-- Space --</option>
+                        <?php foreach ($spaces as $s): ?>
+                            <option value="<?= $s['id'] ?>">
+                                <?= htmlspecialchars($s['name']) ?> (<?= ucfirst($s['type']) ?>, cap <?= $s['capacity'] ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Reservation Date</label>
+                    <input type="date" name="reserve_date" value="<?= date('Y-m-d') ?>" required>
+                </div>
+                <div class="form-group">
+                    <label>Start Time</label>
+                    <input type="time" name="start_time" required>
+                </div>
+                <div class="form-group">
+                    <label>End Time</label>
+                    <input type="time" name="end_time" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit">Reserve</button>
+                </div>
             </form>
         </section>
 
@@ -110,12 +131,18 @@ $reservations = $pdo->query("
             <h2>Reservation List</h2>
             <table>
                 <thead>
-                    <tr><th>#</th><th>Member</th><th>Space</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr>
+                    <tr>
+                        <th>Member</th>
+                        <th>Space</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($reservations as $r): ?>
                         <tr>
-                            <td>#<?= $r['id'] ?></td>
                             <td><?= htmlspecialchars($r['member']) ?></td>
                             <td><?= htmlspecialchars($r['space_name']) ?> (<?= ucfirst($r['space_type']) ?>)</td>
                             <td><?= date('M d, Y', strtotime($r['reserve_date'])) ?></td>
@@ -128,7 +155,7 @@ $reservations = $pdo->query("
                             </td>
                         </tr>
                     <?php endforeach; ?>
-                    <?php if (!$reservations): ?><tr><td colspan="7" class="empty">No reservations yet</td></tr><?php endif; ?>
+                    <?php if (!$reservations): ?><tr><td colspan="6" class="empty">No reservations yet</td></tr><?php endif; ?>
                 </tbody>
             </table>
         </section>

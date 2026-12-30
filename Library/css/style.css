@@ -809,3 +809,68 @@ text-decoration: none;
     min-width: 130px;
     color: #475569;
 }
+
+/* ---------- Vertical Form (Labels on top) ---------- */
+.form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    letter-spacing: 0.4px;
+}
+
+.form-group input,
+.form-group select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    min-width: 160px;
+}
+
+.form-group input[type="number"] {
+    width: 100px;
+    min-width: 0;
+}
+
+.form-group input[type="file"] {
+    padding: 5px;
+    height: auto;
+}
+
+/* Button inside .form-grid */
+.form-grid button,
+.form-group button {
+    height: 36px;
+    padding: 0 18px;
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-grid button:hover,
+.form-group button:hover {
+    background: #2563eb;
+}

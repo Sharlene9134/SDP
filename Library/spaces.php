@@ -54,14 +54,25 @@ $spaces = $pdo->query("SELECT * FROM spaces ORDER BY type, name")->fetchAll();
 
         <section class="panel">
             <h2>Add Space</h2>
-            <form method="post" class="inline-form">
-                <input name="name" placeholder="Space name (e.g. Table 1, Study Room A)" required>
-                <select name="type">
-                    <option value="table">Table</option>
-                    <option value="room">Closed Room</option>
-                </select>
-                <input name="capacity" type="number" min="1" value="4" required style="width:90px;">
-                <button name="add" type="submit">Add Space</button>
+            <form method="post" class="form-grid">
+                <div class="form-group">
+                    <label>Space Name</label>
+                    <input name="name" placeholder="e.g. Table 1, Study Room A" required>
+                </div>
+                <div class="form-group">
+                    <label>Space Type</label>
+                    <select name="type">
+                        <option value="table">Table</option>
+                        <option value="room">Closed Room</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Capacity</label>
+                    <input name="capacity" type="number" min="1" value="4" required style="width:90px;">
+                </div>
+                <div class="form-group">
+                    <button name="add" type="submit">Add Space</button>
+                </div>
             </form>
         </section>
 

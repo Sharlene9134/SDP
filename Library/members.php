@@ -80,26 +80,55 @@ $members = $pdo->query("SELECT * FROM members WHERE deleted_at IS NULL ORDER BY 
 
         <section class="panel">
             <h2>Add Member</h2>
-            <form method="post" class="inline-form">
-                <input name="member_code" placeholder="Member Code (MEM-001)" required>
-                <input name="name" placeholder="Full Name" required>
-                <input name="phone" placeholder="Phone">
-                <input name="email" type="email" placeholder="Email">
-                <button name="add" type="submit">Add Member</button>
+            <form method="post" enctype="multipart/form-data" class="form-grid">
+                <div class="form-group">
+                    <label>Member Code</label>
+                    <input name="member_code" placeholder="e.g. MEM-00-0000-01" required>
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input name="name" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input name="phone" placeholder="Phone">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input name="email" type="email" placeholder="Email">
+                </div>
+                <div class="form-group">
+                    <button name="add" type="submit">Add Member</button>
+                </div>
             </form>
         </section>
 
         <?php if ($editItem): ?>
         <section class="panel">
             <h2>Edit Member: <?= htmlspecialchars($editItem['name']) ?></h2>
-            <form method="post" class="inline-form">
+            <form method="post" class="form-grid">
                 <input type="hidden" name="member_id" value="<?= $editItem['id'] ?>">
-                <input name="member_code" value="<?= htmlspecialchars($editItem['member_code']) ?>" required>
-                <input name="name" value="<?= htmlspecialchars($editItem['name']) ?>" required>
-                <input name="phone" value="<?= htmlspecialchars($editItem['phone'] ?? '') ?>">
-                <input name="email" value="<?= htmlspecialchars($editItem['email'] ?? '') ?>">
-                <button name="edit" type="submit">Save</button>
-                <a href="members.php" class="btn-cancel">Cancel</a>
+
+                <div class="form-group">
+                    <label>Member Code</label>
+                    <input name="member_code" value="<?= htmlspecialchars($editItem['member_code']) ?>" required>
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input name="name" value="<?= htmlspecialchars($editItem['name']) ?>" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input name="phone" value="<?= htmlspecialchars($editItem['phone'] ?? '') ?>">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input name="email" type="email" value="<?= htmlspecialchars($editItem['email'] ?? '') ?>">
+                </div>
+                <div class="form-group" style="flex-direction: row; gap: 8px; align-items: center;">
+                    <button name="edit" type="submit">Save</button>
+                    <a href="members.php" class="btn-cancel">Cancel</a>
+                </div>
             </form>
         </section>
         <?php endif; ?>
@@ -108,7 +137,13 @@ $members = $pdo->query("SELECT * FROM members WHERE deleted_at IS NULL ORDER BY 
             <h2>Member List</h2>
             <table>
                 <thead>
-                    <tr><th>Code</th><th>Name</th><th>Phone</th><th>Email</th><th>Actions</th></tr>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($members as $m): ?>

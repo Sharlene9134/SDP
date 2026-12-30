@@ -68,7 +68,6 @@ $borrowings = $pdo->query("
             <table>
                 <thead>
                     <tr>
-                        <th>#</th>
                         <th>Member</th>
                         <th>Book</th>
                         <th>Borrowed</th>
@@ -79,13 +78,20 @@ $borrowings = $pdo->query("
                 </thead>
                 <tbody>
                     <?php foreach ($borrowings as $b): ?>
+                    <?php
+                    $isOverdue = ($b['status'] === 'borrowed' && strtotime($b['due_date']) < strtotime(date('Y-m-d')));
+                    ?>
                         <tr>
-                            <td>#<?= $b['id'] ?></td>
                             <td><?= htmlspecialchars($b['member_code'] . ' - ' . $b['member']) ?></td>
                             <td><?= htmlspecialchars($b['title']) ?></td>
                             <td><?= date('M d, h:i A', strtotime($b['borrowed_at'])) ?></td>
                             <td><?= date('M d, Y', strtotime($b['due_date'])) ?></td>
-                            <td><?= ucfirst($b['status']) ?></td>
+                           <td>
+                                <?= ucfirst($b['status']) ?>
+                                <?php if ($isOverdue): ?>
+                                    <span style="color:#dc2626; font-size:12px; font-weight:bold;">(Overdue)</span>
+                                <?php endif; ?>
+                            </td>
                             <td>
                                 <?php if ($b['status'] === 'borrowed'): ?>
                                     <a href="?return=<?= $b['id'] ?>" class="link-restore" onclick="return confirm('Mark as returned?')">Return</a>
@@ -93,7 +99,7 @@ $borrowings = $pdo->query("
                             </td>
                         </tr>
                     <?php endforeach; ?>
-                    <?php if (!$borrowings): ?><tr><td colspan="7" class="empty">No borrowings yet</td></tr><?php endif; ?>
+                    <?php if (!$borrowings): ?><tr><td colspan="6" class="empty">No borrowings yet</td></tr><?php endif; ?>
                 </tbody>
             </table>
         </section>

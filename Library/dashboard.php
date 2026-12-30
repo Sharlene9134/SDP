@@ -2,11 +2,30 @@
 require __DIR__ . '/../config.php';
 require 'auth.php';
 
-$totalBooks = (int)$pdo->query("SELECT COALESCE(SUM(available_copies),0) FROM books WHERE deleted_at IS NULL")->fetchColumn();
-$totalTitles = (int)$pdo->query("SELECT COUNT(*) FROM books WHERE deleted_at IS NULL")->fetchColumn();
-$activeLoans = (int)$pdo->query("SELECT COUNT(*) FROM borrowings WHERE status='borrowed'")->fetchColumn();
-$totalMembers = (int)$pdo->query("SELECT COUNT(*) FROM members WHERE deleted_at IS NULL")->fetchColumn();
-$activeReservations = (int)$pdo->query("SELECT COUNT(*) FROM reservations WHERE status='reserved'")->fetchColumn();
+$totalBooks = (int)$pdo->query("
+    SELECT COALESCE(SUM(available_copies),0) FROM books WHERE deleted_at IS NULL"
+)->fetchColumn();
+
+$totalTitles = (int)$pdo->query("
+SELECT COUNT(*) FROM books WHERE deleted_at IS NULL"
+)->fetchColumn();
+
+$activeLoans = (int)$pdo->query("
+    SELECT COUNT(*) FROM borrowings WHERE status='borrowed'
+")->fetchColumn();
+
+$totalMembers = (int)$pdo->query("
+    SELECT COUNT(*) FROM members WHERE deleted_at IS NULL
+")->fetchColumn();
+
+$activeReservations = (int)$pdo->query("
+    SELECT COUNT(*) FROM reservations WHERE status='reserved'
+")->fetchColumn();
+
+$overdueLoans = (int)$pdo->query("
+    SELECT COUNT(*) FROM borrowings
+    WHERE status = 'borrowed' AND due_date < CURDATE()
+")->fetchColumn();
 
 $recentLoans = $pdo->query("
     SELECT b.id, m.name AS member, bk.title, b.borrowed_at, b.due_date
@@ -48,18 +67,25 @@ $recentLoans = $pdo->query("
             <div class="card"><p class="card-label">Active Loans</p><p class="card-value"><?= $activeLoans ?></p></div>
             <div class="card"><p class="card-label">Members</p><p class="card-value"><?= $totalMembers ?></p></div>
             <div class="card"><p class="card-label">Reservations</p><p class="card-value"><?= $activeReservations ?></p></div>
+            <div class="card">
+                <p class="card-label">Overdue</p>
+                <p class="card-value"><?= $overdueLoans ?></p>
+            </div>
         </section>
 
         <section class="panel">
             <h2>Recent Borrowings</h2>
             <table>
                 <thead>
-                    <tr><th>#</th><th>Member</th><th>Book</th><th>Borrowed</th><th>Due</th></tr>
+                    <tr>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Borrowed</th>
+                        <th>Due</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($recentLoans as $l): ?>
                         <tr>
-                            <td>#<?= $l['id'] ?></td>
                             <td><?= htmlspecialchars($l['member']) ?></td>
                             <td><?= htmlspecialchars($l['title']) ?></td>
                             <td><?= date('M d, h:i A', strtotime($l['borrowed_at'])) ?></td>
@@ -67,7 +93,7 @@ $recentLoans = $pdo->query("
                         </tr>
                     <?php endforeach; ?>
                     <?php if (!$recentLoans): ?>
-                        <tr><td colspan="5" class="empty">No borrowings yet</td></tr>
+                        <tr><td colspan="4" class="empty">No borrowings yet</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

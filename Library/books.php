@@ -107,28 +107,64 @@ $books = $pdo->query("SELECT * FROM books WHERE deleted_at IS NULL ORDER BY titl
 
         <section class="panel">
             <h2>Add Book</h2>
-            <form method="post" enctype="multipart/form-data" class="inline-form">
-                <input name="title" placeholder="Title" required>
-                <input name="author" placeholder="Author" required>
-                <input name="isbn" placeholder="ISBN (optional)">
-                <input name="total_copies" placeholder="Total Copies" type="number" min="1" value="1" required style="width:90px;">
-                <input type="file" name="image" accept="image/*">
-                <button name="add" type="submit">Add Book</button>
+            <form method="post" enctype="multipart/form-data" class="form-grid">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input name="title" placeholder="Title" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Author</label>
+                    <input name="author" placeholder="Author" required>      
+                </div>
+                <div class="form-group">
+                    <label>Book Code</label>
+                    <input name="isbn" placeholder="ISBN (optional)">
+                </div>
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <input name="total_copies" placeholder="Total Copies" type="number" min="1" value="1" required style="width:90px;">
+                </div>
+                <div class="form-group">
+                    <label>Image</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <button name="add" type="submit" style="height: 36px;">Add Book</button>
+                </div>
             </form>
         </section>
 
         <?php if ($editItem): ?>
         <section class="panel">
             <h2>Edit Book: <?= htmlspecialchars($editItem['title']) ?></h2>
-            <form method="post" enctype="multipart/form-data" class="inline-form">
+            <form method="post" enctype="multipart/form-data" class="form-grid">
                 <input type="hidden" name="book_id" value="<?= $editItem['id'] ?>">
-                <input name="title" value="<?= htmlspecialchars($editItem['title']) ?>" required>
-                <input name="author" value="<?= htmlspecialchars($editItem['author']) ?>" required>
-                <input name="isbn" value="<?= htmlspecialchars($editItem['isbn'] ?? '') ?>">
-                <input name="total_copies" type="number" min="1" value="<?= $editItem['total_copies'] ?>" required style="width:90px;">
-                <input type="file" name="image" accept="image/*">
-                <button name="edit" type="submit">Save</button>
-                <a href="books.php" class="btn-cancel">Cancel</a>
+
+                <div class="form-group">
+                    <label>Title</label>
+                    <input name="title" value="<?= htmlspecialchars($editItem['title']) ?>" required>
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input name="author" value="<?= htmlspecialchars($editItem['author']) ?>" required>
+                </div>
+                <div class="form-group">
+                    <label>Book Code</label>
+                    <input name="isbn" value="<?= htmlspecialchars($editItem['isbn'] ?? '') ?>">
+                </div>
+                <div class="form-group">
+                    <label>Total Copies</label>
+                    <input name="total_copies" type="number" min="1" value="<?= $editItem['total_copies'] ?>" required style="width:90px;">
+                </div>
+                <div class="form-group">
+                    <label>Change Cover (optional)</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group" style="flex-direction: row; gap: 8px; align-items: center;">
+                    <button name="edit" type="submit">Save</button>
+                    <a href="books.php" class="btn-cancel">Cancel</a>
+                </div>
             </form>
         </section>
         <?php endif; ?>
