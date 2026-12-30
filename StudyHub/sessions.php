@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkout'])) {
         $pdo->prepare("
             INSERT INTO study_payments (session_id, cashier_id, amount, payment_method)
             VALUES (?, ?, ?, ?)
-        ")->execute([$session_id, $_SESSION['study_user_id'], $total, $method]);
+        ")->execute([$session_id, $_SESSION['user_id'], $total, $method]);
 
         $pdo->prepare("UPDATE study_spaces SET status = 'available' WHERE id = ?")
             ->execute([$session['space_id']]);

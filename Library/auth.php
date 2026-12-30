@@ -2,13 +2,13 @@
 require_once __DIR__ . '/../config.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit;
 }
 
 // Allow only library users or owner
 if (($_SESSION['business'] ?? '') !== 'library' && ($_SESSION['role'] ?? '') !== 'owner') {
-    header("Location: login.php");
+    header("Location: ../login.php");
     exit;
 }
 

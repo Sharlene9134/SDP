@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("
                 INSERT INTO study_sessions (space_id, member_id, staff_id, status)
                 VALUES (?, ?, ?, 'active')
-            ")->execute([$space_id, $member_id, $_SESSION['study_user_id']]);
+            ")->execute([$space_id, $member_id, $_SESSION['user_id']]);
 
             $pdo->prepare("UPDATE study_spaces SET status = 'occupied' WHERE id = ?")
                 ->execute([$space_id]);

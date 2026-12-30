@@ -8,7 +8,7 @@ $showEditForm = isset($_GET['edit']) || ($_SERVER['REQUEST_METHOD'] === 'POST' &
 
 // Load current user details
 $stmt = $pdo->prepare("SELECT * FROM study_users WHERE id = ?");
-$stmt->execute([$_SESSION['study_user_id']]);
+$stmt->execute([$_SESSION['user_id']]);
 $user = $stmt->fetch();
 
 // 1. Handle profile picture upload
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_photo'])) {
                 $upd->execute([$filename, $user['id']]);
 
                 $message = 'Profile picture updated!';
-                $stmt->execute([$_SESSION['study_user_id']]);
+                $stmt->execute([$_SESSION['user_id']]);
                 $user = $stmt->fetch();
             } else {
                 $error = 'Could not save uploaded image.';
@@ -60,19 +60,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_info'])) {
     } else {
         // Check if email is already used by another user
         $check = $pdo->prepare("SELECT id FROM study_users WHERE email = ? AND id != ?");
-        $check->execute([$newEmail, $_SESSION['study_user_id']]);
+        $check->execute([$newEmail, $_SESSION['user_id']]);
 
         if ($check->fetch()) {
             $error = 'That email is already taken by another account.';
         } else {
             $pdo->prepare("UPDATE study_users SET name = ?, email = ? WHERE id = ?")
-                ->execute([$newName, $newEmail, $_SESSION['study_user_id']]);
+                ->execute([$newName, $newEmail, $_SESSION['user_id']]);
 
             $_SESSION['name'] = $newName;
             $message = 'Profile information updated!';
 
             // Reload user details
-            $stmt->execute([$_SESSION['study_user_id']]);
+            $stmt->execute([$_SESSION['user_id']]);
             $user = $stmt->fetch();
         }
     }
