@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../config.php';
-require 'auth.php';
+require __DIR__ . '/../auth.php';
 require_role(['owner', 'manager']);
 
 $message = '';
@@ -56,7 +56,12 @@ $staff = $pdo->query("SELECT id, name, email, role, is_active FROM users ORDER B
             <a href="staff.php" class="active">Staff</a>
             <a href="archive.php">Archive</a>
             <a href="profile.php">Profile</a>
-            <a href="logout.php">Logout</a>
+            <a href="../logout.php">Logout</a>
+            <?php if ($_SESSION['role'] === 'owner'): ?>
+                <a href="../Cafe/dashboard.php" style="border-top:1px solid #374151; margin-top:8px;">Cafe</a>
+                <a href="../Library/dashboard.php">Library</a>
+                <a href="../StudyHub/dashboard.php">StudyHub</a>
+            <?php endif; ?>
         </nav>
     </aside>
     <main class="content">

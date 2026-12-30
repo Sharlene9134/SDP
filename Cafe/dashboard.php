@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../config.php';
-require 'auth.php';
+require __DIR__ . '/../auth.php';
 
 // --- Today's Sales ---
 $stmt = $pdo->query("
@@ -83,7 +83,13 @@ $lowStock = $pdo->query("
                 <?php endif; ?>
                 <a href="archive.php">Archive</a>
                 <a href="profile.php">Profile</a>
-                <a href="logout.php">Logout</a>
+                <a href="../logout.php">Logout</a>
+
+                <?php if ($_SESSION['role'] === 'owner'): ?>
+                    <a href="../Cafe/dashboard.php" style="border-top:1px solid #374151; margin-top:8px;">Cafe</a>
+                    <a href="../Library/dashboard.php">Library</a>
+                    <a href="../StudyHub/dashboard.php">StudyHub</a>
+                <?php endif; ?>
             </nav>
         </aside>
 

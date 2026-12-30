@@ -29,20 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['role']     = $user['role'];
         $_SESSION['business'] = $user['business'];
 
-        // Redirect based on business
-        if ($user['role'] === 'owner' || $user['business'] === 'all') {
-            header("Location: Cafe/dashboard.php");
-        } elseif ($user['business'] === 'cafe') {
-            header("Location: Cafe/" . ($user['role'] === 'cashier' ? 'pos.php' : 'dashboard.php'));
-        } elseif ($user['business'] === 'library') {
-            header("Location: Library/" . ($user['role'] === 'staff' ? 'borrow.php' : 'dashboard.php'));
-        } elseif ($user['business'] === 'studyhub') {
-            header("Location: StudyHub/" . ($user['role'] === 'staff' ? 'sessions.php' : 'dashboard.php'));
-        } else {
-            header("Location: Cafe/dashboard.php");
-        }
+        header("Location: index.php");
         exit;
     }
+
     $error = 'Wrong email or password';
 }
 ?>

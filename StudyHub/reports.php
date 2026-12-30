@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../config.php';
-require 'auth.php';
+require __DIR__ . '/../auth.php';
 require_role(['owner', 'manager']);
 
 $dateFrom = $_GET['from'] ?? date('Y-m-01');
@@ -55,7 +55,12 @@ $dailyReport = $stmt->fetchAll();
             <a href="sessions.php">Sessions & Payments</a>
             <a href="reports.php" class="active">Reports</a>
             <a href="profile.php">Profile</a>
-            <a href="logout.php">Logout</a>
+            <a href="../logout.php">Logout</a>
+            <?php if ($_SESSION['role'] === 'owner'): ?>
+                <a href="../Cafe/dashboard.php" style="border-top:1px solid #374151; margin-top:8px;">Cafe</a>
+                <a href="../Library/dashboard.php">Library</a>
+                <a href="../StudyHub/dashboard.php">StudyHub</a>
+            <?php endif; ?>
         </nav>
     </aside>
     <main class="content">

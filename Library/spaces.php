@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../config.php';
-require 'auth.php';
+require __DIR__ . '/../auth.php';
 require_role(['owner', 'manager']);
 
 $message = '';
@@ -45,7 +45,12 @@ $spaces = $pdo->query("SELECT * FROM spaces ORDER BY type, name")->fetchAll();
             <a href="reservations.php">Reservations</a>
             <a href="archive.php">Archive</a>
             <a href="profile.php">Profile</a>
-            <a href="logout.php">Logout</a>
+            <a href="../logout.php">Logout</a>
+            <?php if ($_SESSION['role'] === 'owner'): ?>
+                <a href="../Cafe/dashboard.php" style="border-top:1px solid #374151; margin-top:8px;">Cafe</a>
+                <a href="../Library/dashboard.php">Library</a>
+                <a href="../StudyHub/dashboard.php">StudyHub</a>
+            <?php endif; ?>
         </nav>
     </aside>
     <main class="content">

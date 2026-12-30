@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../config.php';
-require 'auth.php';
+require __DIR__ . '/../auth.php';
 
 $message = '';
 $members = $pdo->query("SELECT id, member_code, name FROM members WHERE deleted_at IS NULL ORDER BY name")->fetchAll();
@@ -63,7 +63,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if (can_manage()): ?><a href="spaces.php">Spaces</a><a href="reservations.php">Reservations</a><?php endif; ?>
             <a href="archive.php">Archive</a>
             <a href="profile.php">Profile</a>
-            <a href="logout.php">Logout</a>
+            <a href="../logout.php">Logout</a>
+            <?php if ($_SESSION['role'] === 'owner'): ?>
+                <a href="../Cafe/dashboard.php" style="border-top:1px solid #374151; margin-top:8px;">Cafe</a>
+                <a href="../Library/dashboard.php">Library</a>
+                <a href="../StudyHub/dashboard.php">StudyHub</a>
+            <?php endif; ?>
         </nav>
     </aside>
     <main class="content">
