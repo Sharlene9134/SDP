@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 23, 2026 at 01:35 PM
+-- Generation Time: Dec 31, 2026 at 10:18 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -39,6 +39,15 @@ CREATE TABLE `books` (
   `created_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `books`
+--
+
+INSERT INTO `books` (`id`, `title`, `author`, `isbn`, `total_copies`, `available_copies`, `image`, `deleted_at`, `created_at`) VALUES
+(1, 'The Rise and Fall of the Third Reich: A History of Nazi Germany', 'William L. Shirer', 'History-0000-00-0001', 1, 0, 'book_1798182541_00d70146.png', NULL, '2026-12-25 14:38:35'),
+(2, 'Marketing Management', 'Arun Kumar N Meenakshi', 'Marketing-0000-00-0001', 1, 3, 'book_1798182854_614eb8b5.jpg', NULL, '2026-12-25 14:45:01'),
+(3, 'Marketing Management (Principles and Practice for Business Success)', 'Rupesh Ranjan', 'Marketing-0000-00-0002', 1, 1, 'book_1798182984_9acacbf5.jpg', NULL, '2026-12-25 15:16:24');
+
 -- --------------------------------------------------------
 
 --
@@ -55,6 +64,13 @@ CREATE TABLE `borrowings` (
   `returned_at` datetime DEFAULT NULL,
   `status` enum('borrowed','returned') DEFAULT 'borrowed'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `borrowings`
+--
+
+INSERT INTO `borrowings` (`id`, `member_id`, `book_id`, `staff_id`, `borrowed_at`, `due_date`, `returned_at`, `status`) VALUES
+(1, 1, 1, 5, '2026-12-25 14:39:58', '2026-12-29', NULL, 'borrowed');
 
 -- --------------------------------------------------------
 
@@ -124,6 +140,14 @@ CREATE TABLE `members` (
   `deleted_at` datetime DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `members`
+--
+
+INSERT INTO `members` (`id`, `member_code`, `name`, `phone`, `email`, `deleted_at`, `created_at`) VALUES
+(1, 'MEM-24-0000-01', 'Mona Matthews', '09123456789', 'monamatthews@gmail.com', NULL, '2026-12-25 14:39:21'),
+(2, 'MEM-24-0000-02', 'Trisha Newton', '09146832954', 'trishanewton@gmail.com', NULL, '2026-12-25 15:19:38');
 
 -- --------------------------------------------------------
 
@@ -254,6 +278,13 @@ CREATE TABLE `reservations` (
   `created_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `reservations`
+--
+
+INSERT INTO `reservations` (`id`, `space_id`, `member_id`, `staff_id`, `reserve_date`, `start_time`, `end_time`, `status`, `created_at`) VALUES
+(1, 1, 1, 5, '2026-12-26', '15:00:00', '19:30:00', 'reserved', '2026-12-25 14:41:06');
+
 -- --------------------------------------------------------
 
 --
@@ -268,6 +299,15 @@ CREATE TABLE `spaces` (
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `spaces`
+--
+
+INSERT INTO `spaces` (`id`, `name`, `type`, `capacity`, `is_active`, `created_at`) VALUES
+(1, 'Table 1', 'table', 4, 1, '2026-12-25 14:40:17'),
+(2, 'Table 2', 'table', 1, 1, '2026-12-25 15:20:46'),
+(3, 'Space A', 'room', 2, 1, '2026-12-25 15:21:05');
 
 -- --------------------------------------------------------
 
@@ -305,6 +345,127 @@ INSERT INTO `stock_logs` (`id`, `ingredient_id`, `user_id`, `change_qty`, `reaso
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `study_members`
+--
+
+CREATE TABLE `study_members` (
+  `id` int(11) NOT NULL,
+  `member_code` varchar(20) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `phone` varchar(50) DEFAULT NULL,
+  `email` varchar(150) DEFAULT NULL,
+  `deleted_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `study_members`
+--
+
+INSERT INTO `study_members` (`id`, `member_code`, `name`, `phone`, `email`, `deleted_at`, `created_at`) VALUES
+(1, 'SH 26-0835-329', 'Mei Mei', '09123456789', 'meimei@gmail.com', NULL, '2026-12-30 21:22:05'),
+(2, 'SH 26-9342-392', 'Hello', '09123456789', 'hello@gmail.com', NULL, '2026-12-30 21:23:08');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `study_payments`
+--
+
+CREATE TABLE `study_payments` (
+  `id` int(11) NOT NULL,
+  `session_id` int(11) NOT NULL,
+  `cashier_id` int(11) NOT NULL,
+  `amount` decimal(10,2) NOT NULL,
+  `payment_method` enum('cash','ewallet','card') DEFAULT 'cash',
+  `paid_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `study_payments`
+--
+
+INSERT INTO `study_payments` (`id`, `session_id`, `cashier_id`, `amount`, `payment_method`, `paid_at`) VALUES
+(1, 1, 7, 30.00, 'ewallet', '2026-12-30 21:24:25');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `study_sessions`
+--
+
+CREATE TABLE `study_sessions` (
+  `id` int(11) NOT NULL,
+  `space_id` int(11) NOT NULL,
+  `member_id` int(11) NOT NULL,
+  `staff_id` int(11) NOT NULL,
+  `check_in` datetime DEFAULT current_timestamp(),
+  `check_out` datetime DEFAULT NULL,
+  `hours_billed` int(11) DEFAULT NULL,
+  `total_amount` decimal(10,2) DEFAULT 0.00,
+  `status` enum('active','completed','cancelled') DEFAULT 'active'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `study_sessions`
+--
+
+INSERT INTO `study_sessions` (`id`, `space_id`, `member_id`, `staff_id`, `check_in`, `check_out`, `hours_billed`, `total_amount`, `status`) VALUES
+(1, 1, 1, 7, '2026-12-30 21:22:23', '2026-12-30 21:24:25', 1, 30.00, 'completed'),
+(2, 2, 2, 7, '2026-12-30 21:23:55', NULL, NULL, 0.00, 'active');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `study_spaces`
+--
+
+CREATE TABLE `study_spaces` (
+  `id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `type` enum('table','room') NOT NULL,
+  `hourly_rate` decimal(10,2) NOT NULL DEFAULT 30.00,
+  `capacity` int(11) NOT NULL DEFAULT 1,
+  `status` enum('available','occupied','maintenance') DEFAULT 'available',
+  `deleted_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `study_spaces`
+--
+
+INSERT INTO `study_spaces` (`id`, `name`, `type`, `hourly_rate`, `capacity`, `status`, `deleted_at`, `created_at`) VALUES
+(1, 'Study Room A', 'room', 30.00, 2, 'available', NULL, '2026-12-30 21:20:50'),
+(2, 'Table 1', 'table', 30.00, 1, 'occupied', NULL, '2026-12-30 21:23:43');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `study_users`
+--
+
+CREATE TABLE `study_users` (
+  `id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role` enum('owner','manager','staff') NOT NULL DEFAULT 'staff',
+  `is_active` tinyint(1) DEFAULT 1,
+  `profile_image` varchar(255) DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `study_users`
+--
+
+INSERT INTO `study_users` (`id`, `name`, `email`, `password_hash`, `role`, `is_active`, `profile_image`, `created_at`) VALUES
+(1, 'Study Admin', 'admin@studyhub.com', '$2y$10$EGy82XP69hkvUdjA14CCTO2cuoYwRmzruszk2Pv12NOjEOOQJem92', 'manager', 1, 'user_1_1798608199.jpg', '2026-12-30 13:07:09');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `users`
 --
 
@@ -328,7 +489,9 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `business`, `profile_image`, `is_active`, `created_at`, `deleted_at`) VALUES
 (3, 'Maria Santos', 'maria@cafe.com', '$2y$10$7AP9zJyhEaiN8VynbYhooeCrNOwhK6hrUyPD/mC71YPtsVISbX5fW', 'manager', 'cafe', 'user_3_1797930876.jpg', 1, '2026-12-18 22:11:43', NULL),
 (4, 'Robot T. Rogers', 'robotrogers@cafe.com', '$2y$10$OF4aEAqcjeex.f94MGKT2.xs38AmdX2W.cTMEmiDwjr9QFmitKRF6', 'cashier', 'cafe', NULL, 1, '2026-12-21 22:17:34', NULL),
-(5, 'Library Admin', 'admin@library.com', '$2y$10$tcZIORUstKVOgTq6h46rCOXB9gGwo62SLnvEOlLex6ZxASNMuHFn2', 'manager', 'library', 'user_5_1798028724.jpg', 1, '2026-12-23 19:33:18', NULL);
+(5, 'Library Admin', 'admin@library.com', '$2y$10$1M1GKJ0rmcHMADDNnhx3YuHfKGKAIz8nO6B9lSNFOY1lwmhGr57im', 'manager', 'library', 'user_5_1798028724.jpg', 1, '2026-12-23 19:33:18', NULL),
+(6, 'Study Admin', 'admin@studyhub.com', '$2y$10$EGy82XP69hkvUdjA14CCTO2cuoYwRmzruszk2Pv12NOjEOOQJem92', 'manager', 'studyhub', NULL, 1, '2026-12-30 14:16:44', NULL),
+(7, 'Owner', 'owner@system.com', '$2y$10$YbOM/fUcN9J6F191FOzhsucWi/xKN1hIPJh38.x2ZkEvOq8eo6IzS', 'owner', 'all', 'user_7_1798637292.png', 1, '2026-12-30 15:45:46', NULL);
 
 --
 -- Indexes for dumped tables
@@ -422,6 +585,43 @@ ALTER TABLE `stock_logs`
   ADD KEY `user_id` (`user_id`);
 
 --
+-- Indexes for table `study_members`
+--
+ALTER TABLE `study_members`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `member_code` (`member_code`);
+
+--
+-- Indexes for table `study_payments`
+--
+ALTER TABLE `study_payments`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `session_id` (`session_id`),
+  ADD KEY `fk_payments_cashier` (`cashier_id`);
+
+--
+-- Indexes for table `study_sessions`
+--
+ALTER TABLE `study_sessions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `space_id` (`space_id`),
+  ADD KEY `member_id` (`member_id`),
+  ADD KEY `fk_sessions_staff` (`staff_id`);
+
+--
+-- Indexes for table `study_spaces`
+--
+ALTER TABLE `study_spaces`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `study_users`
+--
+ALTER TABLE `study_users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
@@ -436,13 +636,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `books`
 --
 ALTER TABLE `books`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `borrowings`
 --
 ALTER TABLE `borrowings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `categories`
@@ -460,7 +660,7 @@ ALTER TABLE `ingredients`
 -- AUTO_INCREMENT for table `members`
 --
 ALTER TABLE `members`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `orders`
@@ -490,13 +690,13 @@ ALTER TABLE `recipes`
 -- AUTO_INCREMENT for table `reservations`
 --
 ALTER TABLE `reservations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `spaces`
 --
 ALTER TABLE `spaces`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `stock_logs`
@@ -505,10 +705,40 @@ ALTER TABLE `stock_logs`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
+-- AUTO_INCREMENT for table `study_members`
+--
+ALTER TABLE `study_members`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `study_payments`
+--
+ALTER TABLE `study_payments`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `study_sessions`
+--
+ALTER TABLE `study_sessions`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `study_spaces`
+--
+ALTER TABLE `study_spaces`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `study_users`
+--
+ALTER TABLE `study_users`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Constraints for dumped tables
@@ -562,6 +792,21 @@ ALTER TABLE `reservations`
 ALTER TABLE `stock_logs`
   ADD CONSTRAINT `stock_logs_ibfk_1` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `stock_logs_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `study_payments`
+--
+ALTER TABLE `study_payments`
+  ADD CONSTRAINT `fk_payments_cashier` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `study_payments_ibfk_1` FOREIGN KEY (`session_id`) REFERENCES `study_sessions` (`id`);
+
+--
+-- Constraints for table `study_sessions`
+--
+ALTER TABLE `study_sessions`
+  ADD CONSTRAINT `fk_sessions_staff` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `study_sessions_ibfk_1` FOREIGN KEY (`space_id`) REFERENCES `study_spaces` (`id`),
+  ADD CONSTRAINT `study_sessions_ibfk_2` FOREIGN KEY (`member_id`) REFERENCES `study_members` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
